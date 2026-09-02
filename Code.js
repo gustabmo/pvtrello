@@ -12,12 +12,13 @@
  *
  * SETUP
  * 1. Extensions > Apps Script, paste this file in.
- * 2. Fill in PRIVATE_Trello_APIkey and PRIVATE_Trello_APItoken below.
- *    (Get a key at https://trello.com/app-key, then generate a token from that page.)
+ * 2. Fill in PRIVATE_Trello_APIkey and PRIVATE_Trello_APItoken on Private.js / Private.gs.
+ *    See Private-template.js for a template to the file
+ *    The key and token can be obtained from https://trello.com/app-key
  * 3. Create a sheet tab called "PVConfig" with a header row containing:
  *      IdBoard | From | To | PVTab
- *    and, in the row right below, the values (From/To must be real date-time cells).
- * 4. Run generatePV (or use the "PV Tools" menu that appears when you open the file).
+ *    and, in the row right below, the values. From/To must be real date-time cells.
+ * 4. Run generatePV. One way of doing it is with the "PV Tools" menu that appears when you open the file.
  *    If it needs more than one run to finish, you'll see it keep growing every
  *    ~10 seconds until a toast confirms it's done - no need to re-run it yourself.
  */
