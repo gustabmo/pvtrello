@@ -2,7 +2,7 @@ Creates a PV (Procès verbal = minutes of a meeting) from activity on a Trello b
 
 To be used as a google apps script extension to a google sheets file.
 
-Files named .js will be renamed to .gs as (clasp)[https://developers.google.com/apps-script/guides/clasp] uploads them to apps script. 
+Files named .js will be renamed to .gs as [clasp](https://developers.google.com/apps-script/guides/clasp) uploads them to apps script. 
 If you're setting it up manually, create the files with .gs extension.
 
 guexel@gmail.com
