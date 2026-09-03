@@ -66,7 +66,7 @@ function generatePV(timeSpanHours) {
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const config = getConfig_(ss, timeSpanHours);
-  getOrCreatePvSheet_(ss, config.pvTabName); // creates/clears + writes header row
+  getOrCreatePvSheet_(ss, config.pvTabName, "last " + timeSpanHours + " hours"); // creates/clears + writes header row
 
   const lists = getAllLists_(config.idBoard);
 
@@ -234,7 +234,7 @@ function getConfig_(ss, timeSpanHours) {
 // ---------------------------------------------------------------------------
 // Target sheet handling
 // ---------------------------------------------------------------------------
-function getOrCreatePvSheet_(ss, name) {
+function getOrCreatePvSheet_(ss, name, textTimeSpan ) {
   let sheet = ss.getSheetByName(name);
   if (sheet) {
     sheet.clear();
@@ -244,11 +244,15 @@ function getOrCreatePvSheet_(ss, name) {
     sheet = ss.insertSheet(name);
   }
 
+  sheet.getRange(1,1,1,1).setValues([[
+    "Generated on " + new Date().toLocaleString()
+    + " with Trello board activity from " + textTimeSpan
+  ]]);
   const headers = ["List Name", "Card Name", "Date and Time", "Activity"];
-  sheet.getRange(1, 1, 1, headers.length).setValues([headers])
+  sheet.getRange(2, 1, 1, headers.length).setValues([headers])
     .setFontWeight("bold")
     .setBackground("#f3f3f3");
-  sheet.setFrozenRows(1);
+  sheet.setFrozenRows(2);
   return sheet;
 }
 
@@ -281,7 +285,7 @@ function finalizeSheet_(sheet) {
   sheet.setColumnWidth(2, 220); // Card Name
   sheet.setColumnWidth(3, 130); // Date and Time
   sheet.setColumnWidth(4, 520); // Activity
-  sheet.setFrozenRows(1);
+  sheet.setFrozenRows(2);
 
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
