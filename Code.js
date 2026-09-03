@@ -245,7 +245,7 @@ function getOrCreatePvSheet_(ss, name, textTimeSpan ) {
   }
 
   sheet.getRange(1,1,1,1).setValues([[
-    "Generated on " + new Date().toLocaleString()
+    "Generated on " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
     + " with Trello board activity from " + textTimeSpan
   ]]);
   const headers = ["List Name", "Card Name", "Date and Time", "Activity"];
