@@ -38,7 +38,10 @@ const PROP_TRIGGER_ID = "PV_TRIGGER_ID";
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("PV Tools")
-    .addItem("Generate PV", "generatePV")
+    .addItem("Generate PV last 24hs", "generatePVLast24Hours")
+    .addItem("Generate PV last 48h", "generatePVLast48Hours")
+    .addItem("Generate PV last week", "generatePVLastWeek")
+    .addItem("Generate PV as in PVConfig", "generatePV")
     .addItem("Cancel PV generation in progress", "cancelPV")
     .addToUi();
 }
@@ -46,11 +49,23 @@ function onOpen() {
 // ---------------------------------------------------------------------------
 // Main entry points
 // ---------------------------------------------------------------------------
-function generatePV() {
+function generatePVLast24Hours() {
+  generatePV(24);
+}
+
+function generatePVLast48Hours() {
+  generatePV(48);
+}
+
+function generatePVLastWeek() {
+  generatePV(7 * 24);
+}
+
+function generatePV(timeSpanHours) {
   cancelPV(); // clear any stuck previous run/trigger before starting fresh
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const config = getConfig_(ss);
+  const config = getConfig_(ss, timeSpanHours);
   getOrCreatePvSheet_(ss, config.pvTabName); // creates/clears + writes header row
 
   const lists = getAllLists_(config.idBoard);
@@ -173,7 +188,7 @@ function scheduleContinuation_() {
 // ---------------------------------------------------------------------------
 // Config reading
 // ---------------------------------------------------------------------------
-function getConfig_(ss) {
+function getConfig_(ss, timeSpanHours) {
   const sheet = ss.getSheetByName(CONFIG_SHEET_NAME);
   if (!sheet) {
     throw new Error('Sheet "' + CONFIG_SHEET_NAME + '" not found.');
@@ -196,9 +211,17 @@ function getConfig_(ss) {
   }
 
   const idBoard = String(readValue("IdBoard")).trim();
-  const from = readValue("From");
-  const to = readValue("To");
+  let from = readValue("From");
+  let to = readValue("To");
   const pvTabName = String(readValue("PVTab")).trim();
+
+  if (timeSpanHours !== undefined) {
+    if (typeof timeSpanHours !== "number" || !isFinite(timeSpanHours) || timeSpanHours <= 0) {
+      throw new Error("timeSpanHours must be a positive number.");
+    }
+    to = new Date();
+    from = new Date(to.getTime() - timeSpanHours * 60 * 60 * 1000);
+  }
 
   if (!idBoard) throw new Error("IdBoard is empty in PVConfig.");
   if (!(from instanceof Date)) throw new Error("From must be a date/time value in PVConfig.");
